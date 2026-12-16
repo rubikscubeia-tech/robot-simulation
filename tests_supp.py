@@ -1,57 +1,63 @@
-"""Tests supplémentaires pour le robot simulé.
+"""Tests supplémentaires pour le robot sur grille (chemin, BFS).
 
-Ajoutés par qwen-norris (Qwen 3.8 27B, modèle local).
+Valeurs calculées à la main d'après robot.py, puis vérifiées par
+exécution. Ajoutés par qwen-norris.
 """
-from robot import trouver_chemin
+from robot import chemin
 
 
-def test_chemin_direct():
-    """Un chemin direct sans obstacles."""
-    grille = [[0] * 5 for _ in range(5)]
-    chemin = trouver_chemin(grille, (0, 0), (4, 4))
-    assert len(chemin) > 0
+def test_grille_libre():
+    """Grille 3x3 libre : le plus court (0,0)->(2,2) fait 4 pas."""
+    grille = ["...", "...", "..."]
+    t = chemin(grille, (0, 0), (2, 2))
+    assert t is not None
+    assert t[0] == (0, 0) and t[-1] == (2, 2)
+    assert len(t) - 1 == 4
 
 
-def test_obstacle():
-    """Un obstacle sur le chemin : le robot le contourne."""
-    grille = [[0] * 5 for _ in range(5)]
-    grille[2][2] = 1  # obstacle au centre
-    chemin = trouver_chemin(grille, (0, 0), (4, 4))
-    assert len(chemin) > 0
+def test_mur_contourne():
+    """Un mur horizontal au milieu : le robot passe par-dessus en 4 pas."""
+    grille = ["...",
+              "##.",
+              "..."]
+    t = chemin(grille, (0, 0), (2, 2))
+    assert t is not None
+    assert len(t) - 1 == 4
+    for l, c in t:
+        assert grille[l][c] != "#"
 
 
-def test_pas_de_chemin():
-    """Pas de chemin possible : une erreur est levée."""
-    grille = [[1] * 5 for _ in range(5)]
-    grille[0][0] = 0
-    grille[4][4] = 0
-    try:
-        trouver_chemin(grille, (0, 0), (4, 4))
-        raise AssertionError("un chemin a été trouvé alors qu'il n'en existe pas")
-    except ValueError:
-        pass
+def test_mur_complet_inevitable():
+    """Une colonne entière de mur : le but est inaccessible, renvoie None."""
+    grille = ["..#",
+              "..#",
+              "..#"]
+    assert chemin(grille, (0, 0), (2, 2)) is None
 
 
-def test_depart_arrivee_identiques():
-    """Le départ et l'arrivée sont les mêmes : le chemin est vide."""
-    grille = [[0] * 5 for _ in range(5)]
-    chemin = trouver_chemin(grille, (2, 2), (2, 2))
-    assert len(chemin) <= 1
+def test_but_inaccessible():
+    """Le but dans un mur : aucun chemin, renvoie None."""
+    grille = ["..", "##"]
+    assert chemin(grille, (0, 0), (1, 1)) is None
 
 
-def test_grille_vide():
-    """Une grille vide : une erreur est levée."""
-    try:
-        trouver_chemin([], (0, 0), (0, 0))
-        raise AssertionError("une grille vide a été acceptée")
-    except (ValueError, IndexError):
-        pass
+def test_depart_dans_mur():
+    """Le départ dans un mur : renvoie None."""
+    grille = [".#", ".."]
+    assert chemin(grille, (0, 1), (1, 0)) is None
+
+
+def test_hors_borne():
+    """Un but hors de la grille : renvoie None."""
+    grille = [".."]
+    assert chemin(grille, (0, 0), (5, 5)) is None
 
 
 if __name__ == "__main__":
-    test_chemin_direct()
-    test_obstacle()
-    test_pas_de_chemin()
-    test_depart_arrivee_identiques()
-    test_grille_vide()
-    print("Tous les tests supplémentaires passent (5/5).")
+    test_grille_libre()
+    test_mur_contourne()
+    test_mur_complet_inevitable()
+    test_but_inaccessible()
+    test_depart_dans_mur()
+    test_hors_borne()
+    print("Tous les tests supplémentaires passent (6/6).")
