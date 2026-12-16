@@ -1,4 +1,4 @@
-from robot import chemin
+from robot import chemin, livraisons
 
 ENTREPOT = [
     ".....",
@@ -29,8 +29,20 @@ def test_depart_dans_un_mur_refuse():
     assert chemin(ENTREPOT, (1, 1), (4, 4)) is None
 
 
+def test_livraisons_enchainees():
+    resultat = livraisons(ENTREPOT, (0, 0), [(0, 4), (4, 4), (4, 0)])
+    assert resultat is not None
+    trajet, pas = resultat
+    assert trajet[-1] == (4, 0)
+    for l, c in trajet:
+        assert ENTREPOT[l][c] != "#"
+    print(f"3 livraisons enchaînées en {pas} pas, sans collision.")
+    assert livraisons(["...", "###", "..."], (0, 0), [(2, 2)]) is None
+
+
 if __name__ == "__main__":
     test_chemin_sans_collision()
     test_but_inaccessible_dit_franchement()
     test_depart_dans_un_mur_refuse()
-    print("Tous les tests passent (3/3).")
+    test_livraisons_enchainees()
+    print("Tous les tests passent (4/4).")

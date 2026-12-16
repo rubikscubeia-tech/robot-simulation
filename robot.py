@@ -34,3 +34,15 @@ def chemin(grille, depart, but):
         trajet.append(case)
         case = venu_de[case]
     return list(reversed(trajet))
+
+
+def livraisons(grille, depart, etapes):
+    """Enchaîne les étapes : renvoie (trajet complet, pas) ou None."""
+    trajet, position = [depart], depart
+    for but in etapes:
+        morceau = chemin(grille, position, but)
+        if morceau is None:
+            return None
+        trajet.extend(morceau[1:])
+        position = but
+    return trajet, len(trajet) - 1
